@@ -15,6 +15,8 @@ with its own key. Free, no account fees.
   Tested locally 2026-11-10: builds, unsigned, arm64 APK has only arm64 libs, no Google
   Play Services / Play Core classes; `fdroid lint` and `fdroid rewritemeta` clean.
 - Git tag `v1.0.1` = commit `0c5dadc9…` that F-Droid builds.
+- Git tag `v1.1.0` (2026-11-29) = same app code as Play release 3, `changelogs/3.txt`.
+  Use the latest tag when resubmitting. Nothing to push to the GitLab fork until then.
 
 ## Submission (2026-11-10)
 

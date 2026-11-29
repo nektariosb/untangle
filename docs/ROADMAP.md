@@ -64,8 +64,8 @@ Added 2026-11-24 because level 11 got too easy, **not yet tried on a phone**:
 
 1. **Publish on Google Play**: see "Current state" and "Next steps" in
    [PLAY_STORE.md](PLAY_STORE.md). Closed test (12 testers × 14 days) done.
-   Production access granted 2026-11-24; **release 3 (1.1.0) sent for review the same
-   day**, goes live on approval.
+   Production access granted 2026-11-24; **release 3 (1.1.0) live since 2026-11-29**.
+   New store description sent for review 2026-11-29.
 2. **Publish on F-Droid**: MIT license, fastlane metadata and build recipe added
    2026-11-10. Merge request !56687 closed the same day: F-Droid wants 3+ months of
    maintenance. **Resubmit after 2027-02-03**, see [FDROID.md](FDROID.md).
@@ -73,6 +73,9 @@ Added 2026-11-24 because level 11 got too easy, **not yet tried on a phone**:
 4. **Keep the screen awake while playing** (owner liked it 2026-11-24).
 5. **Colour-blind-friendly crossing lines**: draw crossing lines thicker or dashed, not
    only in terracotta (owner liked it 2026-11-24).
+6. **Open testing (public beta)** on Play, after 1.1.0 is live: owner likes it so players
+   can find problems and send ideas (2026-11-27). Put the next version (e.g. harder mesh
+   tiers) there first, then production.
 
 Features can be built while Play reviews production access, but don't upload a new
 build until approval arrives; ship them in the first production release or right after.

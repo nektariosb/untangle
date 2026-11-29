@@ -4,7 +4,14 @@ _Plan agreed 2026-11-02. Free app, no ads, no in-app purchases, no data collecte
 
 First Play release for the owner: walk through each step together, one at a time.
 
-## Current state (2026-11-24): first production release in review
+## Current state (2026-11-29): 1.1.0 live in production
+
+**Live on Google Play since 2026-11-29** (Publishing overview: "Last published on
+November 29, 2026", nothing in review). Store page shows PEGI 3, the 1.1.0 "What's new".
+IARC sent a "Live Rating Notice" email the same day (normal, nothing to do).
+2026-11-29: new short + full description (from `fastlane/metadata/android/en-US/`,
+as plain text with • bullets) **sent for review**. Goes live on approval (managed
+publishing off). Update it again when difficulty tiers ship.
 
 2026-11-23: the Dashboard ticked all three requirements (12 testers × 14 days). Applied for
 production access the same day. **Granted 2026-11-24** (shown only on the Dashboard card

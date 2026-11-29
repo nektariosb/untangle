@@ -1,0 +1,3 @@
+- 9 new levels (12–20): a new kind of puzzle
+- Optional time limit (off by default)
+- Simpler screen, more space for the board
