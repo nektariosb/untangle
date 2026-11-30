@@ -65,7 +65,10 @@ Added 2026-11-24 because level 11 got too easy, **not yet tried on a phone**:
 1. **Publish on Google Play**: see "Current state" and "Next steps" in
    [PLAY_STORE.md](PLAY_STORE.md). Closed test (12 testers × 14 days) done.
    Production access granted 2026-11-24; **release 3 (1.1.0) live since 2026-11-29**.
-   New store description sent for review 2026-11-29.
+   **Release 4 (1.2.0: levels 21–30, turning, coloured level list) sent for review
+   2026-11-30**, straight to production (owner chose it over open testing: too few
+   players yet to get beta testers). The new store description went in the same
+   review (it restarted the 2026-11-29 description review).
 2. **Publish on F-Droid**: MIT license, fastlane metadata and build recipe added
    2026-11-10. Merge request !56687 closed the same day: F-Droid wants 3+ months of
    maintenance. **Resubmit after 2027-02-03**, see [FDROID.md](FDROID.md).

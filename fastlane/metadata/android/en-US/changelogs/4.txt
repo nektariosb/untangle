@@ -1,0 +1,3 @@
+- 10 new, harder levels (21–30), up to 110 dots
+- Turn a group of dots: circle them, hold one, twist with a second finger
+- Level list with a colour for each group, warmer as it gets harder

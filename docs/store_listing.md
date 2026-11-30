@@ -18,10 +18,11 @@ the last crossing is gone the whole board turns green.
 
 Every puzzle is generated fresh and is always solvable.
 
-• 20 levels: 11 line puzzles from 6 dots up to 91, then 9 harder, irregular ones
+• 30 levels, each a bit harder: 11 line puzzles from 6 dots up to 91, then 19
+  irregular ones up to 110 dots
 • Beat a level to open the next one, and replay any level you've opened
 • Drag with several fingers at once
-• Pinch to zoom, and move a whole group of dots together on big levels
+• Pinch to zoom, and move or turn a whole group of dots together on big levels
 • Start a new puzzle any time
 • Light and dark themes in soft olive greens
 • Gentle sounds, with a mute button
