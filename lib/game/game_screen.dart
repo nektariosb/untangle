@@ -42,7 +42,10 @@ class _Drag {
   final Map<int, Offset> start; // vertex -> board position at the grab
   final Rect allowed; // range of the offset that keeps every dot on the board
 
-  _Drag(this.grabbed, this.fingerStart, this.start)
+  /// The finger's latest screen position (a second finger turns around it).
+  Offset screen;
+
+  _Drag(this.grabbed, this.fingerStart, this.start, this.screen)
     : allowed = Rect.fromLTRB(
         -start.values.map((p) => p.dx).reduce(min),
         -start.values.map((p) => p.dy).reduce(min),
@@ -57,6 +60,42 @@ class _Drag {
       d.dy.clamp(allowed.top, allowed.bottom),
     );
     return start.map((v, p) => MapEntry(v, p + c));
+  }
+}
+
+/// A second finger on a held group turns it: the group follows both fingers
+/// like a photo, turning with the line between them and moving with their
+/// midpoint. Positions are screen coordinates.
+class _Twist {
+  final int holder; // the pointer that grabbed the group (in _drags)
+  final int turner; // the second finger
+  final Offset holderStart;
+  final Offset turnerStart;
+  final Map<int, Offset> start; // vertex -> screen position at twist start
+  Offset holderNow;
+  Offset turnerNow;
+
+  _Twist(
+    this.holder,
+    this.turner,
+    this.holderStart,
+    this.turnerStart,
+    this.start,
+  ) : holderNow = holderStart,
+      turnerNow = turnerStart;
+
+  /// Where each dot goes, in screen coordinates.
+  Map<int, Offset> targets() {
+    final a0 = turnerStart - holderStart;
+    final a1 = turnerNow - holderNow;
+    final angle = a1.direction - a0.direction;
+    final c = cos(angle), s = sin(angle);
+    final from = (holderStart + turnerStart) / 2;
+    final to = (holderNow + turnerNow) / 2;
+    return start.map((v, p) {
+      final d = p - from;
+      return MapEntry(v, to + Offset(d.dx * c - d.dy * s, d.dx * s + d.dy * c));
+    });
   }
 }
 
@@ -105,6 +144,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   final Set<int> _movedThisDrag = {};
 
   Set<int> get _dragged => {for (final d in _drags.values) ...d.start.keys};
+
+  /// A held group being turned by a second finger.
+  _Twist? _twist;
 
   /// Dots picked with the lasso; dragging any of them moves them all.
   Set<int> _selected = {};
@@ -220,6 +262,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _selected = {};
     _endLasso();
     _drags.clear();
+    _twist = null;
     _movedThisDrag.clear();
     _moves = 0;
     _solved = false;
@@ -376,6 +419,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   void _onPointerDown(PointerDownEvent e) {
+    if (_startTwist(e)) return;
     final v = _solved ? null : _hitTest(e.localPosition);
     // Any touch that isn't on the selection ends it.
     if (_selected.isNotEmpty && !_selected.contains(v)) {
@@ -398,10 +442,59 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       _viewAnim.stop();
       _drags[e.pointer] = _Drag(v, _toBoard(e.localPosition), {
         for (final u in group) u: _puzzle.positions[u],
-      });
+      }, e.localPosition);
     });
     HapticFeedback.selectionClick();
     widget.sfx.grab();
+  }
+
+  /// While one finger holds a group, a second finger anywhere turns it.
+  bool _startTwist(PointerDownEvent e) {
+    if (_solved || _twist != null || _drags.length != 1) return false;
+    final MapEntry(key: holder, value: drag) = _drags.entries.single;
+    if (drag.start.length < 2) return false;
+    _holdTimer?.cancel();
+    setState(() {
+      _twist = _Twist(holder, e.pointer, drag.screen, e.localPosition, {
+        for (final v in drag.start.keys) v: _toScreen(_puzzle.positions[v]),
+      });
+    });
+    HapticFeedback.selectionClick();
+    return true;
+  }
+
+  /// Turned dots in board coordinates, shifted back onto the board as a
+  /// whole if they stick out (each dot is clamped only if the group is
+  /// wider than the board).
+  Map<int, Offset> _twistTargets(_Twist t) {
+    final pts = t.targets().map((v, p) => MapEntry(v, _toBoard(p)));
+    double shift(Iterable<double> xs) {
+      final lo = xs.reduce(min), hi = xs.reduce(max);
+      if (lo < 0) return -lo;
+      if (hi > 1) return 1 - hi;
+      return 0;
+    }
+
+    final d = Offset(
+      shift(pts.values.map((p) => p.dx)),
+      shift(pts.values.map((p) => p.dy)),
+    );
+    return pts.map((v, p) => MapEntry(v, p + d));
+  }
+
+  /// One of the two twist fingers lifted: the other keeps moving the group.
+  void _endTwist(_Twist t, int lifted) {
+    final keeps = lifted == t.holder ? t.turner : t.holder;
+    final at = lifted == t.holder ? t.turnerNow : t.holderNow;
+    final drag = _drags.remove(t.holder)!;
+    final moved = _movedThisDrag.remove(t.holder);
+    setState(() {
+      _twist = null;
+      _drags[keeps] = _Drag(drag.grabbed, _toBoard(at), {
+        for (final v in drag.start.keys) v: _puzzle.positions[v],
+      }, at);
+      if (moved) _movedThisDrag.add(keeps);
+    });
   }
 
   void _toggleMute() {
@@ -414,8 +507,22 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       _moveView(e.pointer, e.localPosition);
       return;
     }
+    final t = _twist;
+    if (t != null && (e.pointer == t.holder || e.pointer == t.turner)) {
+      if (e.pointer == t.holder) {
+        t.holderNow = e.localPosition;
+      } else {
+        t.turnerNow = e.localPosition;
+      }
+      setState(() {
+        _puzzle.moveVertices(_twistTargets(t));
+        _movedThisDrag.add(t.holder);
+      });
+      return;
+    }
     final drag = _drags[e.pointer];
     if (drag == null) return;
+    drag.screen = e.localPosition;
     setState(() {
       _puzzle.moveVertices(drag.targets(_toBoard(e.localPosition)));
       _movedThisDrag.add(e.pointer);
@@ -423,6 +530,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   void _onPointerEnd(PointerEvent e) {
+    final t = _twist;
+    if (t != null && (e.pointer == t.holder || e.pointer == t.turner)) {
+      return _endTwist(t, e.pointer);
+    }
     _viewStart.remove(e.pointer);
     if (_viewPointers.remove(e.pointer) != null) {
       if (e.pointer == _lassoPointer) return _finishLasso();
@@ -862,6 +973,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               const Icon(Icons.gesture, size: 18),
               'Hold empty space, then circle dots to move them together',
             ),
+            _hintRow(
+              theme,
+              const Icon(Icons.rotate_right, size: 18),
+              'Hold circled dots, turn them with a second finger',
+            ),
             if (_puzzle.vertexCount > 28)
               _hintRow(
                 theme,
@@ -928,6 +1044,15 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   void _showLevelPicker() {
+    // With 30 levels the current one may be below the fold: scroll to it
+    // once the sheet is built.
+    final current = GlobalKey();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = current.currentContext;
+      if (ctx != null && ctx.mounted) {
+        Scrollable.ensureVisible(ctx, alignment: 0.5);
+      }
+    });
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -937,29 +1062,80 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       ),
       builder: (context) {
         final theme = Theme.of(context);
-        Widget levelChips(int from, int to) => Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (var l = from; l <= to; l++)
-              ChoiceChip(
-                selected: l == _level,
-                avatar: l > _unlocked
-                    ? const Icon(Icons.lock_outline, size: 16)
-                    : null,
-                label: Text('$l  ·  ${Levels.dots(l)} dots'),
-                onSelected: l > _unlocked
-                    ? null
-                    : (_) {
-                        Navigator.pop(context);
-                        _goToLevel(l);
-                      },
-              ),
-          ],
-        );
-        final sectionStyle = theme.textTheme.labelLarge?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        );
+        final dark = theme.brightness == Brightness.dark;
+        // On a filled (selected) chip.
+        final onTier = dark ? const Color(0xFF1C2114) : Colors.white;
+
+        /// One group: a 1–4 bar meter and its name in the group's colour,
+        /// then its level chips tinted with that colour.
+        Widget tierSection(Tier tier) {
+          final color = tierColor(tier, theme.brightness);
+          return Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _DifficultyMeter(
+                      level: tier.index + 1,
+                      of: Tier.values.length,
+                      color: color,
+                      empty: theme.colorScheme.outlineVariant,
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        tier.label,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: color,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (var l = tier.first; l <= tier.last; l++)
+                      ChoiceChip(
+                        key: l == _level ? current : null,
+                        selected: l == _level,
+                        showCheckmark: false,
+                        backgroundColor: color.withValues(
+                          alpha: dark ? 0.2 : 0.14,
+                        ),
+                        selectedColor: color,
+                        side: l > _unlocked
+                            ? null
+                            : BorderSide(color: color.withValues(alpha: 0.55)),
+                        labelStyle: l == _level
+                            ? TextStyle(
+                                color: onTier,
+                                fontWeight: FontWeight.bold,
+                              )
+                            : null,
+                        avatar: l > _unlocked
+                            ? const Icon(Icons.lock_outline, size: 16)
+                            : null,
+                        label: Text('$l  ·  ${Levels.dots(l)} dots'),
+                        onSelected: l > _unlocked
+                            ? null
+                            : (_) {
+                                Navigator.pop(context);
+                                _goToLevel(l);
+                              },
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        }
+
         return SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -989,14 +1165,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 const Divider(),
                 const SizedBox(height: 8),
                 Text('Choose level', style: theme.textTheme.titleMedium),
-                const SizedBox(height: 12),
-                Text('Lines', style: sectionStyle),
-                const SizedBox(height: 8),
-                levelChips(1, Levels.lineLevels),
-                const SizedBox(height: 16),
-                Text('Mesh · harder, scattered start', style: sectionStyle),
-                const SizedBox(height: 8),
-                levelChips(Levels.lineLevels + 1, _maxLevel),
+                // Easiest first; colours get warmer as levels get harder.
+                for (final tier in Tier.values) tierSection(tier),
               ],
             ),
           ),
@@ -1114,6 +1284,51 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// Level-group colour in the level sheet, warmer as the levels get harder:
+/// sage, olive, ochre, terracotta.
+Color tierColor(Tier tier, Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  return switch (tier) {
+    Tier.lines => dark ? const Color(0xFF9DA876) : const Color(0xFF7D8A4E),
+    Tier.mesh => dark ? const Color(0xFFB5C95A) : const Color(0xFF5B6E1C),
+    Tier.allLines => dark ? const Color(0xFFD9B44A) : const Color(0xFF94700F),
+    Tier.moreDots => dark ? const Color(0xFFE08A5E) : const Color(0xFFB5523A),
+  };
+}
+
+/// Small rising bars, like a signal meter: [level] of [of] filled.
+class _DifficultyMeter extends StatelessWidget {
+  final int level;
+  final int of;
+  final Color color;
+  final Color empty;
+
+  const _DifficultyMeter({
+    required this.level,
+    required this.of,
+    required this.color,
+    required this.empty,
+  });
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      for (var i = 0; i < of; i++)
+        Container(
+          width: 4,
+          height: 6.0 + 3 * i,
+          margin: const EdgeInsets.only(right: 2),
+          decoration: BoxDecoration(
+            color: i < level ? color : empty,
+            borderRadius: BorderRadius.circular(1),
+          ),
+        ),
+    ],
+  );
 }
 
 /// Board palette for the current theme brightness.

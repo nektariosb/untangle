@@ -1,6 +1,6 @@
 # Roadmap & status
 
-_Last updated: 2026-11-24_
+_Last updated: 2026-11-30_
 
 ## Goal
 
@@ -80,12 +80,46 @@ Added 2026-11-24 because level 11 got too easy, **not yet tried on a phone**:
 Features can be built while Play reviews production access, but don't upload a new
 build until approval arrives; ship them in the first production release or right after.
 
-## Parked: difficulty tiers (owner's idea, 2026-11-25)
+## Turn a selection (built 2026-11-30, owner tried on phone and liked it)
 
-Owner solved mesh levels 12–14 easily (moves all dots away first, so the scattered start
-doesn't matter). Wants to play 15–20 first, then maybe add difficulty choices like
-"normal / hard / veeery hard". Ways to make mesh harder: keep all triangles (now ~1/5 of
-lines are removed) and/or more dots. Not a new game mode, just harder puzzles.
+Owner asked for it. Hold a circled group with one finger, put a second finger
+anywhere, twist: the group turns (and moves) with the two fingers like a photo, no
+resize. If it would stick out of the board it's shifted back in as a whole. Lifting
+either finger leaves the other one moving the group. The instructions box has a line
+for it.
+
+## Parked: even harder (owner, 2026-11-30)
+
+Owner tried 21–30: "took me some time, I enjoyed it, the difficulty I expected", but
+can still pass all levels in one day (and likes replaying). Wants to hear more ideas
+for harder puzzles later. Ideas to bring up:
+
+- **Levels 31+** with more dots (120–150); needs zoom, check crowding on a phone.
+- **Tricky start**: instead of a random scatter, start from the solution with a few
+  regions flipped/folded over each other. It looks almost solved, but needs real
+  rearranging.
+- **Uneven dots**: clusters and empty areas, long thin triangles, so the shape is less
+  obvious than evenly spread dots.
+- **Mixed puzzles**: a line puzzle and a mesh joined together.
+
+## Harder levels 21–30 (built 2026-11-29, owner tried and liked 2026-11-30)
+
+Owner's idea (2026-11-25): solved mesh 12–14 easily. First built as a Normal / Hard /
+Very hard choice for 12–20, but the owner **rejected the 3 branches**: players want
+one ladder, a sequence. So it's more levels, unlocked in order:
+
+| Levels | Group | Dots |
+|---|---|---|
+| 1–11 | Lines | 6 → 91 |
+| 12–20 | Mesh (~1/5 of lines removed) | 25 → 81 |
+| 21–25 | Mesh · all lines (every triangle line kept) | 49 → 81 |
+| 26–30 | Mesh · more dots (all lines) | 90 → 110 |
+
+All-lines starts at 49 dots so 21 is still a step up from 20. Level sheet: each group
+has its own colour, warmer as it gets harder (sage → olive → ochre → terracotta), and a
+1–4 bar meter; the sheet opens scrolled to the current level. Tuning: `_meshDots` and
+`estimate` (6 s/dot for 21–30) in `levels.dart`. Check 26–30 aren't too crowded on a
+phone. Put it on open testing first (see Next tasks 6).
 
 ## Parked: what does "improving a level" mean?
 
@@ -99,4 +133,6 @@ solved layout is, and/or a solved count per level. Not by time or moves.
 - Daily puzzle and streaks.
 - Undo. Hints.
 - Extra game modes (time attack, zen).
+- Difficulty setting / parallel branches (Normal / Hard / Very hard). Harder puzzles
+  are just later levels on one ladder (2026-11-29).
 - Orange/blue/bright-red palette during play (replaced by the olive palette in CLAUDE.md).

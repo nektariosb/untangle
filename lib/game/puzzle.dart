@@ -89,10 +89,15 @@ class Puzzle {
 
   /// Builds a harder, irregular puzzle: [dotCount] random, well-spaced dots,
   /// joined shortest-first by every line that crosses no earlier one (a
-  /// greedy triangulation, planar by construction). About a fifth of the
-  /// lines are then removed, never leaving a dot with fewer than two.
-  /// Scrambles scatter the dots.
-  factory Puzzle.generateMesh(int dotCount, Random rng) {
+  /// greedy triangulation, planar by construction). Then [dropRatio] of the
+  /// lines are removed (a fifth by default; 0 keeps every triangle, which is
+  /// harder), never leaving a dot with fewer than two. Scrambles scatter the
+  /// dots.
+  factory Puzzle.generateMesh(
+    int dotCount,
+    Random rng, {
+    double dropRatio = 0.2,
+  }) {
     final solution = _spreadPoints(dotCount, 0.65, rng);
 
     final pairs = <(double, int, int)>[
@@ -125,7 +130,7 @@ class Puzzle {
       degree[e.b]++;
     }
     edges.shuffle(rng);
-    var toRemove = edges.length ~/ 5;
+    var toRemove = (edges.length * dropRatio + 1e-9).floor();
     edges.removeWhere((e) {
       if (toRemove == 0 || degree[e.a] <= 2 || degree[e.b] <= 2) return false;
       degree[e.a]--;

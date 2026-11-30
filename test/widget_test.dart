@@ -35,8 +35,14 @@ void main() {
       expect(puzzle.vertexCount, n);
       expect(puzzle.scatter, isTrue);
       expect(puzzle.crossingCount, greaterThan(0));
-      // A trimmed triangulation: denser than a tree, at most 3n - 6 lines.
-      expect(puzzle.edges.length, inInclusiveRange(n + n ~/ 2, 3 * n - 6));
+      // A (trimmed) triangulation: denser than a tree, at most 3n - 6
+      // lines. From level 21 every line is kept.
+      final full = Levels.tierOf(level) != Tier.mesh;
+      expect(
+        puzzle.edges.length,
+        inInclusiveRange(full ? 2 * n + n ~/ 4 : n + n ~/ 2, 3 * n - 6),
+        reason: 'level $level',
+      );
       expect(puzzle.neighbors.every((s) => s.length >= 2), isTrue);
 
       // Not on a circle: some dots well inside the board.
@@ -55,9 +61,33 @@ void main() {
     }
   });
 
+  test('levels form one ladder: groups in order, dots never drop much', () {
+    var next = 1;
+    for (final tier in Tier.values) {
+      expect(tier.first, next);
+      next = tier.last + 1;
+      for (var l = tier.first; l <= tier.last; l++) {
+        expect(Levels.tierOf(l), tier);
+      }
+    }
+    expect(next - 1, Levels.count);
+    // A new mesh group may start with fewer dots, but not far fewer.
+    for (var l = Levels.lineLevels + 2; l <= Levels.count; l++) {
+      expect(Levels.dots(l), greaterThan(Levels.dots(l - 1) * 0.55));
+    }
+
+    // Same dots, but all-lines keeps the fifth of the lines mesh drops.
+    final mesh = Puzzle.generateMesh(30, Random(1));
+    final all = Puzzle.generateMesh(30, Random(1), dropRatio: 0);
+    expect(all.solution, mesh.solution);
+    expect(all.edges.length, greaterThan(mesh.edges.length * 1.2));
+  });
+
   test('time limit: estimate first, then recent average minus 10%', () {
     expect(Levels.estimate(1), const Duration(seconds: 20));
     expect(Levels.estimate(11), const Duration(seconds: 190)); // 91 dots
+    expect(Levels.estimate(12), const Duration(seconds: 130)); // 25 × 5 s
+    expect(Levels.estimate(21), const Duration(seconds: 300)); // 49 × 6 s
     expect(Levels.limit(11, const []), Levels.estimate(11));
     expect(
       Levels.limit(3, const [Duration(seconds: 40), Duration(seconds: 60)]),
@@ -311,6 +341,44 @@ void main() {
     final moved = toScreen(savedPositions(store)[0]) - dot;
     expect(moved.dx, closeTo(step.dx, 0.01));
     expect(moved.dy, closeTo(step.dy, 0.01));
+  });
+
+  testWidgets('a second finger turns a held group', (tester) async {
+    final (:store, :puzzle, :toScreen) = await pumpSeeded(tester);
+    final lasso = await tester.startGesture(toScreen(const Offset(0, 0)));
+    await tester.pump(const Duration(milliseconds: 500));
+    for (final c in const [Offset(1, 0), Offset(1, 1), Offset(0, 1)]) {
+      await lasso.moveTo(toScreen(c));
+    }
+    await lasso.up();
+    await tester.pump();
+    final before = [for (final p in puzzle.positions) toScreen(p)];
+
+    // Hold dot 2, put a second finger 120 px away, swing it 10° around.
+    final holder = await tester.startGesture(before[2], pointer: 11);
+    final start = before[2] + const Offset(-120, 0);
+    final turner = await tester.startGesture(start, pointer: 12);
+    for (var deg = 2; deg <= 10; deg += 2) {
+      await turner.moveTo(
+        before[2] + Offset.fromDirection(pi + deg * pi / 180, 120),
+      );
+      await tester.pump();
+    }
+    await turner.up();
+    await holder.up();
+    await tester.pump();
+
+    expect(find.text('6 dots selected'), findsOneWidget); // still selected
+    expect(find.textContaining('1 moves'), findsOneWidget);
+    final after = [for (final p in savedPositions(store)) toScreen(p)];
+    // Turned as one piece: same distances, every line 10° further round.
+    for (final (a, b) in const [(0, 3), (1, 4), (2, 5)]) {
+      final was = before[b] - before[a];
+      final now = after[b] - after[a];
+      expect(now.distance, closeTo(was.distance, 0.5));
+      final turned = (now.direction - was.direction + 3 * pi) % (2 * pi) - pi;
+      expect(turned * 180 / pi, closeTo(10, 0.5));
+    }
   });
 
   testWidgets('hold and circle dots, then drag them as a group', (

@@ -51,6 +51,11 @@ state, the agreed next tasks, ideas the owner rejected, and open questions.
   - Holding one finger still on empty board for 400 ms starts a lasso; dots inside become
     `_selected` (ringed, chip with ✕). Grabbing a selected dot drags the whole group.
     Any touch that isn't on a selected dot clears the selection (owner's choice).
+  - Turning: while one finger holds a group (`_drags` has one entry with 2+ dots), any
+    second finger starts a `_Twist` (checked first in `_onPointerDown`, so it doesn't
+    clear the selection). Rotation + move in screen space from the two fingers (no
+    scale); `_twistTargets` shifts the group back onto the board as a whole. Lifting
+    either finger hands the group to the other as a plain `_Drag`.
   - No bottom bar (owner wanted more board, 2026-11-24). One HUD row on every screen:
     level column | New puzzle (tonal) | Full screen | ⚙ menu (Dark theme, Sound,
     Time limit, Hide info in full screen — checked items). Reshuffle was removed
@@ -63,11 +68,17 @@ state, the agreed next tasks, ideas the owner rejected, and open questions.
   - HUD text is capped at 1.3× system text scale; the hint and solved card scale down
     instead of overflowing.
   - New puzzle asks for confirmation once a move was made (`_confirmThen`).
-  - Levels come from [lib/game/levels.dart](lib/game/levels.dart): 1–11 use `L + 3` lines
-    (6 … 91 dots, circle start); 12–20 are mesh puzzles (25 … 81 dots, scattered start).
+  - Levels come from [lib/game/levels.dart](lib/game/levels.dart), one ladder of 30 in
+    `Tier` groups: 1–11 `L + 3` lines (6 … 91 dots, circle start); 12–20 mesh (25 … 81
+    dots, scattered start); 21–25 mesh with all lines (`generateMesh(dropRatio: 0)`,
+    49 … 81); 26–30 all lines + more dots (90 … 110). No difficulty setting: owner
+    wants one sequence, not branches.
+  - Level sheet: one section per `Tier`, coloured by `tierColor` (sage → olive → ochre →
+    terracotta, warmer = harder) with a `_DifficultyMeter` (1–4 bars). Opens scrolled
+    to the current level.
   - Optional time limit (`store.timerOn`, switch in the level sheet, off by default):
     `Levels.limit` = average of the last 5 solve times on that level − 10%, or
-    `Levels.estimate` (2 s/dot lines, 5 s/dot mesh) before any. Fixed when a puzzle
+    `Levels.estimate` (2 s/dot lines, 5 s/dot mesh, 6 s/dot 21–30) before any. Fixed when a puzzle
     starts. HUD second line starts with ⏱ 1:23 counting down (first, so it's never
     cut off), then "+0:12" in terracotta; play goes on. The switch is at the top of
     the level sheet. Solved card wording kept simple (owner isn't a native speaker):
@@ -86,7 +97,7 @@ state, the agreed next tasks, ideas the owner rejected, and open questions.
   `init()` runs (only `main()` calls it, so tests stay silent).
 - [tool/](tool/): `gen_sounds.dart` (WAVs) and `gen_icon_test.dart` (icon/splash PNGs).
 - [test/widget_test.dart](test/widget_test.dart): puzzles for 4..14 lines and all mesh
-  levels are solvable and start tangled; time-limit math, solve-time history, HUD
+  levels are solvable and start tangled; the 30 levels form one ordered ladder; time-limit math, solve-time history, HUD
   countdown/over-time and solved card; saved level/unlock restore; solving level 1 by drags runs the animation
   and unlocks level 2 (`GameScreen.random` is seeded for this); mute is saved.
 - [test/screen_sizes_test.dart](test/screen_sizes_test.dart): every screen (HUD, level sheet,
