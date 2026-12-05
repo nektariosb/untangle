@@ -1,6 +1,6 @@
 # Roadmap & status
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-05_
 
 ## Goal
 
@@ -65,18 +65,20 @@ Added 2026-11-24 because level 11 got too easy, **not yet tried on a phone**:
 1. **Publish on Google Play**: see "Current state" and "Next steps" in
    [PLAY_STORE.md](PLAY_STORE.md). Closed test (12 testers × 14 days) done.
    Production access granted 2026-11-24; **release 3 (1.1.0) live since 2026-11-29**.
-   **Release 4 (1.2.0: levels 21–30, turning, coloured level list) sent for review
-   2026-11-30**, straight to production (owner chose it over open testing: too few
-   players yet to get beta testers). The new store description went in the same
-   review (it restarted the 2026-11-29 description review).
+   **Release 4 (1.2.0: levels 21–30, turning, coloured level list) live since
+   2026-12-03**, together with the new store description (sent 2026-11-30, straight to
+   production; owner chose it over open testing: too few players yet to get beta testers).
 2. **Publish on F-Droid**: MIT license, fastlane metadata and build recipe added
    2026-11-10. Merge request !56687 closed the same day: F-Droid wants 3+ months of
    maintenance. **Resubmit after 2027-02-03**, see [FDROID.md](FDROID.md).
 3. Install on a second phone (adb over USB, or send the release APK).
-4. **Keep the screen awake while playing** (owner liked it 2026-11-24).
-5. **Colour-blind-friendly crossing lines**: draw crossing lines thicker or dashed, not
-   only in terracotta (owner liked it 2026-11-24).
-6. **Open testing (public beta)** on Play, after 1.1.0 is live: owner likes it so players
+4. **Colour-blind-friendly crossing lines**: built 2026-12-05. ⚙ → "Thick crossing
+   lines" (`store.thickLines`, **off by default**: owner likes the slim lines and wants
+   it only for those who need it). On: crossing lines 5 px wide instead of 2.5; the
+   instructions box swatch follows the setting. Owner tried the always-on version and
+   found it good. Play has no colour-blind tag, so add a line about it to the store
+   description with the next release.
+5. **Open testing (public beta)** on Play, after 1.1.0 is live: owner likes it so players
    can find problems and send ideas (2026-11-27). Put the next version (e.g. harder mesh
    tiers) there first, then production.
 
@@ -122,7 +124,7 @@ All-lines starts at 49 dots so 21 is still a step up from 20. Level sheet: each 
 has its own colour, warmer as it gets harder (sage → olive → ochre → terracotta), and a
 1–4 bar meter; the sheet opens scrolled to the current level. Tuning: `_meshDots` and
 `estimate` (6 s/dot for 21–30) in `levels.dart`. Check 26–30 aren't too crowded on a
-phone. Put it on open testing first (see Next tasks 6).
+phone. Put it on open testing first (see Next tasks 5).
 
 ## Parked: what does "improving a level" mean?
 
@@ -138,4 +140,6 @@ solved layout is, and/or a solved count per level. Not by time or moves.
 - Extra game modes (time attack, zen).
 - Difficulty setting / parallel branches (Normal / Hard / Very hard). Harder puzzles
   are just later levels on one ladder (2026-11-29).
+- Keep the screen awake while playing (2026-12-05): players keep touching while they
+  play, so a screen that goes dark means they left the phone. Normal sleep is right.
 - Orange/blue/bright-red palette during play (replaced by the olive palette in CLAUDE.md).

@@ -35,6 +35,10 @@ class Store {
   bool get hideInfoFullScreen => _prefs.getBool('hideInfoFullScreen') ?? false;
   set hideInfoFullScreen(bool on) => _prefs.setBool('hideInfoFullScreen', on);
 
+  /// Crossing lines drawn thicker, for colour-blind players (off by default).
+  bool get thickLines => _prefs.getBool('thickLines') ?? false;
+  set thickLines(bool on) => _prefs.setBool('thickLines', on);
+
   static const recentSolves = 5;
 
   /// The last few solve times on [level], oldest first. Recorded whether the

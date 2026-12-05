@@ -129,6 +129,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   /// Full screen shows only the exit button (no chips, no fit button).
   late bool _hideInfo = widget.store.hideInfoFullScreen;
+  late bool _thickLines = widget.store.thickLines;
   Duration _limit = Duration.zero;
 
   /// Solve animation: a green wave from the last-moved dot, then a burst.
@@ -628,6 +629,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     widget.store.hideInfoFullScreen = on;
   }
 
+  void _setThickLines(bool on) {
+    setState(() => _thickLines = on);
+    widget.store.thickLines = on;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = BoardColors.of(context);
@@ -696,6 +702,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                   solveFrom: _solveFrom,
                   sparks: _sparks,
                   colors: colors,
+                  thickLines: _thickLines,
                 ),
               ),
             ),
@@ -893,6 +900,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         'theme' => widget.onToggleTheme(Theme.of(context).brightness),
         'sound' => _toggleMute(),
         'timer' => _setTimerOn(!_timerOn),
+        'thick' => _setThickLines(!_thickLines),
         _ => _setHideInfo(!_hideInfo),
       },
       itemBuilder: (context) => [
@@ -910,6 +918,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           value: 'timer',
           checked: _timerOn,
           child: const Text('Time limit'),
+        ),
+        CheckedPopupMenuItem(
+          value: 'thick',
+          checked: _thickLines,
+          child: const Text('Thick crossing lines'),
         ),
         CheckedPopupMenuItem(
           value: 'clean',
@@ -959,10 +972,17 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           children: [
             _hintRow(
               theme,
-              _lineSwatch(colors.crossingEdge),
+              _lineSwatch(
+                colors.crossingEdge,
+                _thickLines ? _BoardPainter.thickWidth : 2.5,
+              ),
               'Lines that cross',
             ),
-            _hintRow(theme, _lineSwatch(colors.edge), 'Lines that don’t cross'),
+            _hintRow(
+              theme,
+              _lineSwatch(colors.edge, 2.5),
+              'Lines that don’t cross',
+            ),
             _hintRow(
               theme,
               const Icon(Icons.touch_app_outlined, size: 18),
@@ -995,12 +1015,18 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _lineSwatch(Color color) => Container(
+  // Same thickness as on the board, centred in a fixed box so rows line up.
+  Widget _lineSwatch(Color color, double thickness) => SizedBox(
     width: 22,
-    height: 4,
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(2),
+    height: 6,
+    child: Center(
+      child: Container(
+        height: thickness,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(thickness / 2),
+        ),
+      ),
     ),
   );
 
@@ -1391,6 +1417,9 @@ class _BoardPainter extends CustomPainter {
   final List<_Spark> sparks;
   final BoardColors colors;
 
+  /// Draw crossing lines [thickWidth] wide (setting for colour-blind players).
+  final bool thickLines;
+
   _BoardPainter({
     required this.puzzle,
     required this.toScreen,
@@ -1402,9 +1431,11 @@ class _BoardPainter extends CustomPainter {
     required this.solveFrom,
     required this.sparks,
     required this.colors,
+    required this.thickLines,
   });
 
   static const _waveBand = 60.0;
+  static const thickWidth = 5.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1440,7 +1471,13 @@ class _BoardPainter extends CustomPainter {
             : touchesDragged
             ? colors.connected
             : colors.edge
-        ..strokeWidth = touchesDragged ? 4 : 2.5;
+        // Optionally thicker, not only terracotta, so colour-blind players
+        // can tell crossing lines from the olive ones.
+        ..strokeWidth = thickLines && t == null && puzzle.crossing[i]
+            ? thickWidth
+            : touchesDragged
+            ? 4
+            : 2.5;
       canvas.drawLine(pts[e.a], pts[e.b], edgePaint);
     }
 

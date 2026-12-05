@@ -507,6 +507,18 @@ void main() {
     expect(find.byIcon(Icons.fullscreen_exit), findsOneWidget);
   });
 
+  testWidgets('"thick crossing lines" is off by default and saved', (
+    tester,
+  ) async {
+    final store = await pumpApp(tester, {});
+    expect(store.thickLines, isFalse);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Thick crossing lines'));
+    await tester.pumpAndSettle();
+    expect(store.thickLines, isTrue);
+  });
+
   testWidgets('a puzzle in progress survives an app restart', (tester) async {
     final (:store, :puzzle, :toScreen) = await pumpSeeded(tester);
     final from = toScreen(puzzle.positions[0]);

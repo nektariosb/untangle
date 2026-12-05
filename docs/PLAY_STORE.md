@@ -4,9 +4,14 @@ _Plan agreed 2026-11-02. Free app, no ads, no in-app purchases, no data collecte
 
 First Play release for the owner: walk through each step together, one at a time.
 
-## Current state (2026-11-29): 1.1.0 live in production
+## Current state (2026-12-05): 1.2.0 live in production
 
-**Live on Google Play since 2026-11-29** (Publishing overview: "Last published on
+**Release 4 (1.2.0: levels 21–30, turning, coloured level list) live since 2026-12-03**,
+together with the new store description (Submission activity: submission 5, sent
+2026-11-30, "Published"; nothing in review). The 2026-11-29 description review shows
+"Canceled" because sending 1.2.0 replaced it.
+
+1.1.0 was **live on Google Play since 2026-11-29** (Publishing overview: "Last published on
 November 29, 2026", nothing in review). Store page shows PEGI 3, the 1.1.0 "What's new".
 IARC sent a "Live Rating Notice" email the same day (normal, nothing to do).
 2026-11-29: new short + full description (from `fastlane/metadata/android/en-US/`,

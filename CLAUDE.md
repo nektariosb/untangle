@@ -58,7 +58,7 @@ state, the agreed next tasks, ideas the owner rejected, and open questions.
     either finger hands the group to the other as a plain `_Drag`.
   - No bottom bar (owner wanted more board, 2026-11-24). One HUD row on every screen:
     level column | New puzzle (tonal) | Full screen | ⚙ menu (Dark theme, Sound,
-    Time limit, Hide info in full screen — checked items). Reshuffle was removed
+    Time limit, Thick crossing lines, Hide info in full screen — checked items). Reshuffle was removed
     2026-11-24: to the player it felt the same as New puzzle.
   - "Hide info in full screen" (`store.hideInfoFullScreen`): full screen shows only the
     exit button (no crossings/timer/selection chips, no fit button). The crossings chip floats in
@@ -89,7 +89,7 @@ state, the agreed next tasks, ideas the owner rejected, and open questions.
   - Solve animation: `_solveAnim` (1.8 s) drives a green wave from the last-moved dot and
     a spark burst in `_BoardPainter`. The solved card appears at 70%.
 - [lib/game/store.dart](lib/game/store.dart): `shared_preferences` wrapper (theme, level,
-  unlocked, muted, timerOn, `times<level>` = last 5 solve times, `game`). `main()` loads it before `runApp`.
+  unlocked, muted, timerOn, thickLines, `times<level>` = last 5 solve times, `game`). `main()` loads it before `runApp`.
   - `game` is the puzzle in progress as JSON (`Puzzle.toJson`, plus level/moves/time).
     Saved after every move, on new puzzle and when the app is hidden; cleared
     on solve. Restored on start if it matches the current level. Timer pauses in background.
@@ -112,7 +112,7 @@ Olive-green theme, light and dark, with a sun/moon toggle in the HUD.
 |---|---|---|
 | Board | `#1C2114` | `#FAFBF3` |
 | Normal line | `#6F7B4E` | `#A3AA86` |
-| Crossing line | terracotta `#D9774B` | `#C0533A` |
+| Crossing line | terracotta `#D9774B` (2× wide with ⚙ "Thick crossing lines") | `#C0533A` |
 | Dot | sand `#E6DDB8` | dark olive `#55611F` |
 | Dragged dot | white, enlarged, glow | `#1F2314`, enlarged, glow |
 | Connected to dragged | lime `#C8E25A`, larger, ring; their lines lime too | `#9DC02E` |
