@@ -61,6 +61,32 @@ void main() {
     }
   });
 
+  test('star levels have star dots with 11+ lines', () {
+    final rng = Random(3);
+    for (var round = 0; round < 4; round++) {
+      for (var level = Tier.stars.first; level <= Tier.stars.last; level++) {
+        final puzzle = Levels.generate(level, rng);
+        final stars = puzzle.neighbors.where((s) => s.length >= 11).length;
+        expect(
+          stars,
+          greaterThanOrEqualTo(Levels.stars(level)),
+          reason: 'level $level',
+        );
+        // The marked star dots are the ones with many lines.
+        expect(puzzle.stars, hasLength(Levels.stars(level)));
+        for (final s in puzzle.stars) {
+          expect(puzzle.neighbors[s].length, greaterThanOrEqualTo(11));
+        }
+      }
+    }
+    // Saved games keep the stars; older saves have none.
+    final puzzle = Levels.generate(Tier.stars.first, rng);
+    final json = puzzle.toJson();
+    expect(Puzzle.fromJson(json).stars, puzzle.stars);
+    expect(Puzzle.fromJson({...json}..remove('stars')).stars, isEmpty);
+    expect(Levels.generate(30, rng).stars, isEmpty);
+  });
+
   test('levels form one ladder: groups in order, dots never drop much', () {
     var next = 1;
     for (final tier in Tier.values) {

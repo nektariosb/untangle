@@ -20,6 +20,9 @@ class Puzzle {
   /// circle (mesh levels), which hides the structure better.
   final bool scatter;
 
+  /// Star dots (star levels): drawn as a star, each has 11–16 lines.
+  final Set<int> stars;
+
   List<bool> crossing = [];
   int crossingCount = 0;
 
@@ -29,6 +32,7 @@ class Puzzle {
     this.edges,
     this.neighbors, {
     this.scatter = false,
+    this.stars = const {},
   }) {
     recompute();
   }
@@ -91,14 +95,21 @@ class Puzzle {
   /// joined shortest-first by every line that crosses no earlier one (a
   /// greedy triangulation, planar by construction). Then [dropRatio] of the
   /// lines are removed (a fifth by default; 0 keeps every triangle, which is
-  /// harder), never leaving a dot with fewer than two. Scrambles scatter the
-  /// dots.
+  /// harder), never leaving a dot with fewer than two. [stars] dots get a
+  /// line to each of a ring of 11–16 dots around them (see [_starPoints]).
+  /// Scrambles scatter the dots.
   factory Puzzle.generateMesh(
     int dotCount,
     Random rng, {
     double dropRatio = 0.2,
+    int stars = 0,
   }) {
-    final solution = _spreadPoints(dotCount, 0.65, rng);
+    final edges = <Edge>[];
+    final starIds = <int>{};
+    final solution = stars == 0
+        ? _spreadPoints(dotCount, 0.65, rng)
+        : _starPoints(dotCount, stars, rng, edges, starIds);
+    final taken = {for (final e in edges) e.a * dotCount + e.b};
 
     final pairs = <(double, int, int)>[
       for (var i = 0; i < dotCount; i++)
@@ -106,8 +117,8 @@ class Puzzle {
           ((solution[i] - solution[j]).distanceSquared, i, j),
     ]..sort((x, y) => x.$1.compareTo(y.$1));
 
-    final edges = <Edge>[];
     for (final (_, i, j) in pairs) {
+      if (taken.contains(i * dotCount + j)) continue;
       final crosses = edges.any(
         (e) =>
             e.a != i &&
@@ -145,6 +156,7 @@ class Puzzle {
       edges,
       _neighborsOf(dotCount, edges),
       scatter: true,
+      stars: starIds,
     );
     puzzle.scramble(rng);
     return puzzle;
@@ -153,13 +165,20 @@ class Puzzle {
   /// [n] random points in the unit square, kept about `spacing / sqrt(n)`
   /// apart so dots don't sit on top of each other. Relaxes the spacing if
   /// the square fills up.
-  static List<Offset> _spreadPoints(int n, double spacing, Random rng) {
+  static List<Offset> _spreadPoints(
+    int n,
+    double spacing,
+    Random rng, {
+    List<Offset> start = const [],
+    bool Function(Offset)? avoid,
+  }) {
     var minDist = spacing / sqrt(n);
-    final pts = <Offset>[];
+    final pts = [...start];
     var misses = 0;
     while (pts.length < n) {
       final p = Offset(rng.nextDouble(), rng.nextDouble());
-      if (pts.every((q) => (q - p).distance >= minDist)) {
+      if (avoid?.call(p) != true &&
+          pts.every((q) => (q - p).distance >= minDist)) {
         pts.add(p);
         misses = 0;
       } else if (++misses > 500) {
@@ -168,6 +187,69 @@ class Puzzle {
       }
     }
     return pts;
+  }
+
+  /// [n] dots for a star level. Each of the [stars] star dots sits alone in
+  /// an empty area with a loose ring of 11–16 dots around it, and gets a line
+  /// to every ring dot (added to [edges] first, so the triangulation keeps
+  /// them). Their indices go into [starIds]. The rest are spread as usual,
+  /// outside the star areas.
+  static List<Offset> _starPoints(
+    int n,
+    int stars,
+    Random rng,
+    List<Edge> edges,
+    Set<int> starIds,
+  ) {
+    final minDist = 0.65 / sqrt(n);
+    final rings = [for (var s = 0; s < stars; s++) 11 + rng.nextInt(6)];
+    // Ring dots a bit closer than the usual spacing, so the area is small.
+    final radii = [for (final m in rings) minDist * 0.9 * m / (2 * pi)];
+
+    // Star areas never overlap, or their lines would cross. Place them all
+    // at once, starting over when one doesn't fit; drop the biggest ring if
+    // it keeps failing.
+    var areas = <(Offset, double)>[]; // centre, empty radius
+    for (var attempt = 0; areas.length < rings.length; attempt++) {
+      if (attempt > 0 && attempt % 3000 == 0) {
+        rings.removeLast();
+        radii.removeLast();
+      }
+      areas = [];
+      for (final radius in radii) {
+        final keep = radius * 1.2;
+        final c = Offset(
+          keep + rng.nextDouble() * (1 - 2 * keep),
+          keep + rng.nextDouble() * (1 - 2 * keep),
+        );
+        if (areas.any((a) => (a.$1 - c).distance < a.$2 + keep)) {
+          break;
+        }
+        areas.add((c, keep));
+      }
+    }
+
+    final pts = <Offset>[];
+    for (var s = 0; s < rings.length; s++) {
+      final ring = rings[s], radius = radii[s], c = areas[s].$1;
+      final star = pts.length;
+      starIds.add(star);
+      pts.add(c);
+      final turn = rng.nextDouble() * 2 * pi;
+      for (var k = 0; k < ring; k++) {
+        final a = turn + 2 * pi * (k + (rng.nextDouble() - 0.5) * 0.3) / ring;
+        final r = radius * (0.85 + rng.nextDouble() * 0.3);
+        edges.add(Edge(star, pts.length));
+        pts.add(c + Offset(cos(a), sin(a)) * r);
+      }
+    }
+    return _spreadPoints(
+      n,
+      0.65,
+      rng,
+      start: pts,
+      avoid: (p) => areas.any((a) => (a.$1 - p).distance < a.$2),
+    );
   }
 
   /// Flat number lists, so a saved game stays small.
@@ -182,6 +264,7 @@ class Puzzle {
       for (final e in edges) ...[e.a, e.b],
     ],
     'scatter': scatter,
+    'stars': [...stars],
   };
 
   /// Throws [FormatException] (or a cast error) on malformed data.
@@ -201,9 +284,12 @@ class Puzzle {
     final edges = [
       for (var i = 0; i + 1 < flat.length; i += 2) Edge(flat[i], flat[i + 1]),
     ];
+    // Absent in older saves.
+    final stars = ((json['stars'] as List?) ?? const []).cast<int>().toSet();
     if (n == 0 ||
         solution.length != n ||
-        edges.any((e) => e.a < 0 || e.b < 0 || e.a >= n || e.b >= n)) {
+        edges.any((e) => e.a < 0 || e.b < 0 || e.a >= n || e.b >= n) ||
+        stars.any((s) => s < 0 || s >= n)) {
       throw const FormatException('Bad saved puzzle');
     }
     return Puzzle._(
@@ -212,6 +298,7 @@ class Puzzle {
       edges,
       _neighborsOf(n, edges),
       scatter: json['scatter'] == true, // absent in older saves
+      stars: stars,
     );
   }
 

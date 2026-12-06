@@ -118,7 +118,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   Timer? _ticker;
   late final AppLifecycleListener _lifecycle;
 
-  late int _unlocked = widget.store.unlocked.clamp(1, _maxLevel);
+  late int _unlocked = _unlockAll
+      ? _maxLevel
+      : widget.store.unlocked.clamp(1, _maxLevel);
+
+  /// `flutter run --dart-define=UNLOCK_ALL=true` opens every level, to try
+  /// new levels on a Dev build without playing up to them.
+  static const _unlockAll = bool.fromEnvironment('UNLOCK_ALL');
   late int _level = widget.store.level.clamp(1, _unlocked);
   late Puzzle _puzzle;
   int _moves = 0;
@@ -1313,7 +1319,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 }
 
 /// Level-group colour in the level sheet, warmer as the levels get harder:
-/// sage, olive, ochre, terracotta.
+/// sage, olive, ochre, terracotta, brick.
 Color tierColor(Tier tier, Brightness brightness) {
   final dark = brightness == Brightness.dark;
   return switch (tier) {
@@ -1321,6 +1327,7 @@ Color tierColor(Tier tier, Brightness brightness) {
     Tier.mesh => dark ? const Color(0xFFB5C95A) : const Color(0xFF5B6E1C),
     Tier.allLines => dark ? const Color(0xFFD9B44A) : const Color(0xFF94700F),
     Tier.moreDots => dark ? const Color(0xFFE08A5E) : const Color(0xFFB5523A),
+    Tier.stars => dark ? const Color(0xFFC77866) : const Color(0xFF8A3A2B),
   };
 }
 
@@ -1532,8 +1539,15 @@ class _BoardPainter extends CustomPainter {
           : isConnected
           ? colors.connected
           : colors.dot;
-      canvas.drawCircle(pts[v], r, fill);
-      canvas.drawCircle(pts[v], r, outline);
+      if (puzzle.stars.contains(v)) {
+        // A star's points reach further than a dot, so it looks as big.
+        final star = _starPath(pts[v], r * 1.6);
+        canvas.drawPath(star, fill);
+        canvas.drawPath(star, outline);
+      } else {
+        canvas.drawCircle(pts[v], r, fill);
+        canvas.drawCircle(pts[v], r, outline);
+      }
       if (isConnected && t == null) {
         ring.color = colors.connected.withValues(alpha: 0.45);
         canvas.drawCircle(pts[v], r + 4, ring);
@@ -1554,6 +1568,19 @@ class _BoardPainter extends CustomPainter {
         canvas.drawCircle(origin + dir * s.speed * spread, s.size, spark);
       }
     }
+  }
+
+  /// Five-pointed star around [c], points [outer] from the centre, one
+  /// pointing up.
+  static Path _starPath(Offset c, double outer) {
+    final inner = outer * 0.5;
+    final path = Path();
+    for (var i = 0; i < 10; i++) {
+      final a = -pi / 2 + pi * i / 5;
+      final p = c + Offset(cos(a), sin(a)) * (i.isEven ? outer : inner);
+      i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+    }
+    return path..close();
   }
 
   @override

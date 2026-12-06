@@ -29,7 +29,10 @@ state, the agreed next tasks, ideas the owner rejected, and open questions.
   - `solution` keeps the original (crossing-free) layout, normalized to the unit square.
   - `Puzzle.generateMesh(dotCount, rng)`: well-spaced random dots, greedy triangulation
     (shortest pair first, add if it crosses nothing), then ~1/5 of the edges dropped
-    (no dot below degree 2). Sets `scatter`.
+    (no dot below degree 2). Sets `scatter`. `stars: k` (levels 31–35, `_starPoints`):
+    k star dots, each alone in a small empty area with a ring of 11–16 dots and a
+    line to each (spokes added before the greedy pass). `Puzzle.stars` holds their
+    ids (saved in JSON); the painter draws them as five-pointed stars.
   - `scramble()` puts the vertices on a circle in random order, or scatters them
     (`scatter`, saved in JSON), retrying until crossings > 0.
   - `recompute()` is an O(E²) segment-intersection test. Edges sharing an endpoint are
@@ -68,17 +71,20 @@ state, the agreed next tasks, ideas the owner rejected, and open questions.
   - HUD text is capped at 1.3× system text scale; the hint and solved card scale down
     instead of overflowing.
   - New puzzle asks for confirmation once a move was made (`_confirmThen`).
-  - Levels come from [lib/game/levels.dart](lib/game/levels.dart), one ladder of 30 in
+  - Levels come from [lib/game/levels.dart](lib/game/levels.dart), one ladder of 35 in
     `Tier` groups: 1–11 `L + 3` lines (6 … 91 dots, circle start); 12–20 mesh (25 … 81
     dots, scattered start); 21–25 mesh with all lines (`generateMesh(dropRatio: 0)`,
-    49 … 81); 26–30 all lines + more dots (90 … 110). No difficulty setting: owner
-    wants one sequence, not branches.
+    49 … 81); 26–30 all lines + more dots (90 … 110); 31–35 star dots (all lines,
+    64 … 100 dots, 2–4 stars, `Levels.stars`). No difficulty setting: owner wants one
+    sequence, not branches. **Never above ~100 dots** on new levels (owner's phone).
+  - `flutter run --dart-define=UNLOCK_ALL=true` opens every level (`_unlockAll`), to
+    try new levels on the Dev build.
   - Level sheet: one section per `Tier`, coloured by `tierColor` (sage → olive → ochre →
-    terracotta, warmer = harder) with a `_DifficultyMeter` (1–4 bars). Opens scrolled
-    to the current level.
+    terracotta → brick, warmer = harder) with a `_DifficultyMeter` (1–5 bars). Opens
+    scrolled to the current level.
   - Optional time limit (`store.timerOn`, switch in the level sheet, off by default):
     `Levels.limit` = average of the last 5 solve times on that level − 10%, or
-    `Levels.estimate` (2 s/dot lines, 5 s/dot mesh, 6 s/dot 21–30) before any. Fixed when a puzzle
+    `Levels.estimate` (2 s/dot lines, 5 s/dot mesh, 6 s/dot 21–35) before any. Fixed when a puzzle
     starts. HUD second line starts with ⏱ 1:23 counting down (first, so it's never
     cut off), then "+0:12" in terracotta; play goes on. The switch is at the top of
     the level sheet. Solved card wording kept simple (owner isn't a native speaker):
@@ -97,7 +103,8 @@ state, the agreed next tasks, ideas the owner rejected, and open questions.
   `init()` runs (only `main()` calls it, so tests stay silent).
 - [tool/](tool/): `gen_sounds.dart` (WAVs) and `gen_icon_test.dart` (icon/splash PNGs).
 - [test/widget_test.dart](test/widget_test.dart): puzzles for 4..14 lines and all mesh
-  levels are solvable and start tangled; the 30 levels form one ordered ladder; time-limit math, solve-time history, HUD
+  levels are solvable and start tangled; star levels have their star dots (11+ lines,
+  saved in JSON); the 35 levels form one ordered ladder; time-limit math, solve-time history, HUD
   countdown/over-time and solved card; saved level/unlock restore; solving level 1 by drags runs the animation
   and unlocks level 2 (`GameScreen.random` is seeded for this); mute is saved.
 - [test/screen_sizes_test.dart](test/screen_sizes_test.dart): every screen (HUD, level sheet,

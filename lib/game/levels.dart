@@ -14,7 +14,10 @@ enum Tier {
   allLines('Mesh · all lines', 21, 25),
 
   /// All lines kept and more dots than any other level.
-  moreDots('Mesh · more dots', 26, 30);
+  moreDots('Mesh · more dots', 26, 30),
+
+  /// All lines, plus a few star dots with a line to each of 11–16 dots.
+  stars('Star dots', 31, 35);
 
   const Tier(this.label, this.first, this.last);
   final String label;
@@ -26,7 +29,7 @@ enum Tier {
 /// the one before.
 abstract final class Levels {
   static const lineLevels = 11;
-  static const count = 30;
+  static const count = 35;
 
   static Tier tierOf(int level) => Tier.values.firstWhere(
     (t) => level <= t.last,
@@ -37,13 +40,19 @@ abstract final class Levels {
 
   static int _linesFor(int level) => level + 3;
 
-  /// Mesh dot counts for levels 12..30. The all-lines levels start at 49
-  /// dots so level 21 is still a step up from level 20.
+  /// Mesh dot counts for levels 12..35. The all-lines levels start at 49
+  /// dots so level 21 is still a step up from level 20. Star levels get
+  /// harder by their star dots, not by more dots.
   static const _meshDots = [
     25, 30, 36, 42, 49, 56, 64, 72, 81, // mesh
     49, 56, 64, 72, 81, // all lines
     90, 95, 100, 105, 110, // more dots
+    64, 72, 81, 90, 100, // star dots
   ];
+
+  /// Star dots on a star level (31..35): 2, 3, 3, 4, 4.
+  static int stars(int level) =>
+      tierOf(level) == Tier.stars ? 2 + (level - Tier.stars.first + 1) ~/ 2 : 0;
 
   static int dots(int level) {
     if (isMesh(level)) return _meshDots[level - lineLevels - 1];
@@ -56,6 +65,7 @@ abstract final class Levels {
           dots(level),
           rng,
           dropRatio: tierOf(level) == Tier.mesh ? 0.2 : 0,
+          stars: stars(level),
         )
       : Puzzle.generate(_linesFor(level), rng);
 

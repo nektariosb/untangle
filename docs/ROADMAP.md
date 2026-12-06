@@ -93,19 +93,33 @@ resize. If it would stick out of the board it's shifted back in as a whole. Lift
 either finger leaves the other one moving the group. The instructions box has a line
 for it.
 
-## Parked: even harder (owner, 2026-11-30)
+## Star dots, levels 31–35 (built 2026-12-05; owner played 31 and 35 and liked them)
+
+**100 dots is the most for the owner's phone screen** (2026-12-06): later levels must
+not go above it. Star dots are drawn as a five-pointed star (`Puzzle.stars`, saved in
+the game JSON; older saves have none). Star shape added 2026-12-06; owner likes it.
+Committed 2026-12-06, **not released yet**. Next release: these levels plus the
+thick-lines setting (and its store-description line).
+
+All-lines mesh (64 → 100 dots, same as 15–28 so no extra zoom) plus 2, 3, 3, 4, 4
+**star dots**: each sits in a small empty area with a ring of 11–16 dots and has a
+line to every one of them (normal levels: at most ~8 lines per dot). Star areas never
+overlap. Tier colour: brick. Code: `Puzzle._starPoints` (spokes are added before the
+greedy triangulation), `Levels.stars`. Try new levels with
+`flutter run --dart-define=UNLOCK_ALL=true` (opens every level; Dev builds only).
+
+**Harder must come from the connections, not the start or more dots** (owner,
+2026-12-05). They liked the all-lines step ("more connections to a dot"). They don't
+want more dots (needs zoom on a phone).
+
+## Ideas for harder puzzles (owner, 2026-11-30 / 2026-12-05)
 
 Owner tried 21–30: "took me some time, I enjoyed it, the difficulty I expected", but
-can still pass all levels in one day (and likes replaying). Wants to hear more ideas
-for harder puzzles later. Ideas to bring up:
+can still pass all levels in one day (and likes replaying).
 
-- **Levels 31+** with more dots (120–150); needs zoom, check crowding on a phone.
-- **Tricky start**: instead of a random scatter, start from the solution with a few
-  regions flipped/folded over each other. It looks almost solved, but needs real
-  rearranging.
-- **Uneven dots**: clusters and empty areas, long thin triangles, so the shape is less
-  obvious than evenly spread dots.
-- **Mixed puzzles**: a line puzzle and a mesh joined together.
+- **Uneven dots**: clusters and empty areas, long thin triangles. Owner didn't get the
+  idea (2026-12-05); star dots cover its useful part.
+- Tried and dropped (see "Rejected"): tricky start, more dots, mixed puzzles.
 
 ## Harder levels 21–30 (built 2026-11-29, owner tried and liked 2026-11-30)
 
@@ -140,6 +154,12 @@ solved layout is, and/or a solved count per level. Not by time or moves.
 - Extra game modes (time attack, zen).
 - Difficulty setting / parallel branches (Normal / Hard / Very hard). Harder puzzles
   are just later levels on one ladder (2026-11-29).
+- **Tricky start** (2026-12-05): start from the solution with patches flipped or big
+  parts folded over. Built twice, too easy both times: the owner first moves all dots
+  to one side to make room, so the start layout hardly matters.
+- **More dots** (120–150) for harder levels: needs zoom, hard to play on a phone.
+- **Mixed puzzles** (a line puzzle joined to a mesh): owner plays every style the same
+  way, so mixing adds nothing.
 - Keep the screen awake while playing (2026-12-05): players keep touching while they
   play, so a screen that goes dark means they left the phone. Normal sleep is right.
 - Orange/blue/bright-red palette during play (replaced by the olive palette in CLAUDE.md).
