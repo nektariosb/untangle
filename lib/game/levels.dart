@@ -5,16 +5,16 @@ import 'puzzle.dart';
 /// A group of levels in the level sheet, easiest first.
 enum Tier {
   /// L + 3 random lines, start on a circle.
-  lines('Lines', 1, 11),
+  lines('Circle', 1, 11),
 
   /// Random triangulated dots, ~1/5 of the lines removed, scattered start.
-  mesh('Mesh', 12, 20),
+  mesh('Net', 12, 20),
 
   /// Mesh with every triangle line kept: stiffer, fewer ways to fold.
-  allLines('Mesh · all lines', 21, 25),
+  allLines('More lines', 21, 25),
 
   /// All lines kept and more dots than any other level.
-  moreDots('Mesh · more dots', 26, 30),
+  moreDots('More dots', 26, 30),
 
   /// All lines, plus a few star dots with a line to each of 11–16 dots.
   stars('Star dots', 31, 35);

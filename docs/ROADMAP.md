@@ -127,12 +127,17 @@ Owner's idea (2026-11-25): solved mesh 12–14 easily. First built as a Normal /
 Very hard choice for 12–20, but the owner **rejected the 3 branches**: players want
 one ladder, a sequence. So it's more levels, unlocked in order:
 
-| Levels | Group | Dots |
+| Levels | Group (name in the level sheet) | Dots |
 |---|---|---|
-| 1–11 | Lines | 6 → 91 |
-| 12–20 | Mesh (~1/5 of lines removed) | 25 → 81 |
-| 21–25 | Mesh · all lines (every triangle line kept) | 49 → 81 |
-| 26–30 | Mesh · more dots (all lines) | 90 → 110 |
+| 1–11 | Circle (line puzzles, circle start) | 6 → 91 |
+| 12–20 | Net (mesh, ~1/5 of lines removed) | 25 → 81 |
+| 21–25 | More lines (mesh, every triangle line kept) | 49 → 81 |
+| 26–30 | More dots (all lines) | 90 → 110 |
+| 31–35 | Star dots (all lines, 2–4 dots with 11–16 lines) | 64 → 100 |
+
+Group names were changed 2026-12-06: the owner understood only "Star dots" (the old
+"Lines / Mesh / Mesh · all lines / Mesh · more dots" were code words). Each name says
+what's new compared with the group before.
 
 All-lines starts at 49 dots so 21 is still a step up from 20. Level sheet: each group
 has its own colour, warmer as it gets harder (sage → olive → ochre → terracotta), and a
