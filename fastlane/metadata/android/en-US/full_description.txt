@@ -5,7 +5,7 @@
 <p>Every puzzle is generated fresh and is always solvable.</p>
 
 <ul>
-<li>30 levels, each a bit harder: 11 line puzzles from 6 dots up to 91, then 19 irregular ones up to 110 dots</li>
+<li>35 levels, each a bit harder: 11 line puzzles from 6 dots up to 91, then 24 irregular ones up to 110 dots, ending with star dots that are joined to many others</li>
 <li>Beat a level to open the next one, and replay any level you've opened</li>
 <li>Drag with several fingers at once</li>
 <li>Pinch to zoom, and move or turn a whole group of dots together on big levels</li>
@@ -13,6 +13,7 @@
 <li>Light and dark themes in soft olive greens</li>
 <li>Gentle sounds, with a mute button</li>
 <li>An optional time limit that adapts to your pace, off by default</li>
+<li>Colour-blind friendly: an option draws crossing lines thicker, not only in a different colour</li>
 <li>No scores, no ads, no tracking, works offline</li>
 </ul>
 

@@ -1,0 +1,3 @@
+- 5 new levels (31–35): star dots, each joined to many other dots
+- Simpler names for the level groups
+- New setting: thick crossing lines, easier to see for colour-blind players

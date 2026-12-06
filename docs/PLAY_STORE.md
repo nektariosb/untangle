@@ -4,7 +4,16 @@ _Plan agreed 2026-11-02. Free app, no ads, no in-app purchases, no data collecte
 
 First Play release for the owner: walk through each step together, one at a time.
 
-## Current state (2026-12-05): 1.2.0 live in production
+## Next: release 5 (1.3.0), prepared 2026-12-06
+
+Star dots (levels 31–35), plain level-group names, "Thick crossing lines" setting.
+`version: 1.3.0+5`, "What's new" = `fastlane/.../changelogs/5.txt`, new full
+description (35 levels, colour-blind line) in `fastlane/.../full_description.txt` and
+[store_listing.md](store_listing.md). Bundle built with `flutter build appbundle
+--release`. To do: upload the `.aab` (owner, > 10 MB), paste notes + description,
+send for review.
+
+## Earlier state (2026-12-05): 1.2.0 live in production
 
 **Release 4 (1.2.0: levels 21–30, turning, coloured level list) live since 2026-12-03**,
 together with the new store description (Submission activity: submission 5, sent

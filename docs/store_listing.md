@@ -18,8 +18,8 @@ the last crossing is gone the whole board turns green.
 
 Every puzzle is generated fresh and is always solvable.
 
-• 30 levels, each a bit harder: 11 line puzzles from 6 dots up to 91, then 19
-  irregular ones up to 110 dots
+• 35 levels, each a bit harder: 11 line puzzles from 6 dots up to 91, then 24
+  irregular ones up to 110 dots, ending with star dots that are joined to many others
 • Beat a level to open the next one, and replay any level you've opened
 • Drag with several fingers at once
 • Pinch to zoom, and move or turn a whole group of dots together on big levels
@@ -27,7 +27,9 @@ Every puzzle is generated fresh and is always solvable.
 • Light and dark themes in soft olive greens
 • Gentle sounds, with a mute button
 • An optional time limit that adapts to your pace, off by default
-• No scores, no ads
+• Colour-blind friendly: an option draws crossing lines thicker, not only in a
+  different colour
+• No scores, no ads, no tracking, works offline
 
 Take your time. Tidy up the dots, find the pattern, and enjoy the moment it all
 comes loose.
