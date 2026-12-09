@@ -1,6 +1,6 @@
 # Roadmap & status
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-09_
 
 ## Goal
 
@@ -69,17 +69,12 @@ Added 2026-11-24 because level 11 got too easy, **not yet tried on a phone**:
    2026-12-03**, together with the new store description (sent 2026-11-30, straight to
    production; owner chose it over open testing: too few players yet to get beta testers).
    **Release 5 (1.3.0: star dots, thick crossing lines) + description live by 2026-12-09.**
+   The store text mentions the colour-blind option (⚙ "Thick crossing lines", off by
+   default).
 2. **Publish on F-Droid**: MIT license, fastlane metadata and build recipe added
    2026-11-10. Merge request !56687 closed the same day: F-Droid wants 3+ months of
    maintenance. **Resubmit after 2027-02-03**, see [FDROID.md](FDROID.md).
-3. Install on a second phone (adb over USB, or send the release APK).
-4. **Colour-blind-friendly crossing lines**: built 2026-12-05. ⚙ → "Thick crossing
-   lines" (`store.thickLines`, **off by default**: owner likes the slim lines and wants
-   it only for those who need it). On: crossing lines 5 px wide instead of 2.5; the
-   instructions box swatch follows the setting. Owner tried the always-on version and
-   found it good. Play has no colour-blind tag, so add a line about it to the store
-   description with the next release.
-5. **Open testing (public beta)** on Play, after 1.1.0 is live: owner likes it so players
+3. **Open testing (public beta)** on Play, after 1.1.0 is live: owner likes it so players
    can find problems and send ideas (2026-11-27). Put the next version (e.g. harder mesh
    tiers) there first, then production.
 
