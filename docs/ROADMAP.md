@@ -68,6 +68,7 @@ Added 2026-11-24 because level 11 got too easy, **not yet tried on a phone**:
    **Release 4 (1.2.0: levels 21–30, turning, coloured level list) live since
    2026-12-03**, together with the new store description (sent 2026-11-30, straight to
    production; owner chose it over open testing: too few players yet to get beta testers).
+   **Release 5 (1.3.0: star dots, thick crossing lines) + description live by 2026-12-09.**
 2. **Publish on F-Droid**: MIT license, fastlane metadata and build recipe added
    2026-11-10. Merge request !56687 closed the same day: F-Droid wants 3+ months of
    maintenance. **Resubmit after 2027-02-03**, see [FDROID.md](FDROID.md).
