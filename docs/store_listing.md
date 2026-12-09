@@ -10,6 +10,10 @@ A calm puzzle: drag the dots until no lines cross. No ads, no pressure.
 
 ## Full description
 
+I made Untangle for myself, to happily torture my eyes and my mind. Now it's
+yours too, and you can help build it: have an idea, or found a level too hard or
+too easy? Tell me in a review. I read every one.
+
 Untangle is a quiet, relaxing puzzle about putting things in order.
 
 A set of dots is joined by lines, and the lines are all tangled up. Drag the dots
