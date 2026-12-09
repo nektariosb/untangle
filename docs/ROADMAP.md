@@ -69,9 +69,9 @@ Added 2026-11-24 because level 11 got too easy, **not yet tried on a phone**:
 1. **Publish on F-Droid**: MIT license, fastlane metadata and build recipe added
    2026-11-10. Merge request !56687 closed the same day: F-Droid wants 3+ months of
    maintenance. **Resubmit after 2027-02-03**, see [FDROID.md](FDROID.md).
-2. **Open testing (public beta)** on Play, after 1.1.0 is live: owner likes it so players
-   can find problems and send ideas (2026-11-27). Put the next version (e.g. harder mesh
-   tiers) there first, then production.
+2. **Open testing (public beta)** on Play: owner likes it so players can find problems
+   and send ideas. **Decided 2026-12-09: the next release goes to open testing first**,
+   then production. No new feature planned yet: owner plays and waits for ideas.
 
 ## Turn a selection (built 2026-11-30, owner tried on phone and liked it)
 
