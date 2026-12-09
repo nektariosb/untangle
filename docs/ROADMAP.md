@@ -8,6 +8,10 @@ Free on Google Play, **no ads, no paywalls, no data collected**.
 
 ## Current state
 
+**On Google Play** (see [PLAY_STORE.md](PLAY_STORE.md)): 1.1.0 live 2026-11-29, 1.2.0
+(levels 21–30, turning) 2026-12-03, **1.3.0 (star dots, thick crossing lines) live by
+2026-12-09**. The store text mentions the colour-blind option.
+
 Tried on a phone by the owner and liked: generation, multi-touch drag, crossing detection,
 levels 1–11, solved card, olive light/dark themes, persistence (theme, level, unlocked,
 mute), solve animation, sound with mute, icon and splash.
@@ -62,24 +66,12 @@ Added 2026-11-24 because level 11 got too easy, **not yet tried on a phone**:
 
 ## Next tasks
 
-1. **Publish on Google Play**: see "Current state" and "Next steps" in
-   [PLAY_STORE.md](PLAY_STORE.md). Closed test (12 testers × 14 days) done.
-   Production access granted 2026-11-24; **release 3 (1.1.0) live since 2026-11-29**.
-   **Release 4 (1.2.0: levels 21–30, turning, coloured level list) live since
-   2026-12-03**, together with the new store description (sent 2026-11-30, straight to
-   production; owner chose it over open testing: too few players yet to get beta testers).
-   **Release 5 (1.3.0: star dots, thick crossing lines) + description live by 2026-12-09.**
-   The store text mentions the colour-blind option (⚙ "Thick crossing lines", off by
-   default).
-2. **Publish on F-Droid**: MIT license, fastlane metadata and build recipe added
+1. **Publish on F-Droid**: MIT license, fastlane metadata and build recipe added
    2026-11-10. Merge request !56687 closed the same day: F-Droid wants 3+ months of
    maintenance. **Resubmit after 2027-02-03**, see [FDROID.md](FDROID.md).
-3. **Open testing (public beta)** on Play, after 1.1.0 is live: owner likes it so players
+2. **Open testing (public beta)** on Play, after 1.1.0 is live: owner likes it so players
    can find problems and send ideas (2026-11-27). Put the next version (e.g. harder mesh
    tiers) there first, then production.
-
-Features can be built while Play reviews production access, but don't upload a new
-build until approval arrives; ship them in the first production release or right after.
 
 ## Turn a selection (built 2026-11-30, owner tried on phone and liked it)
 
