@@ -1,6 +1,6 @@
 # Roadmap & status
 
-_Last updated: 2026-12-09_
+_Last updated: 2026-12-10_
 
 ## Goal
 
@@ -72,6 +72,11 @@ Added 2026-11-24 because level 11 got too easy, **not yet tried on a phone**:
 2. **Open testing (public beta)** on Play: owner likes it so players can find problems
    and send ideas. **Decided 2026-12-09: the next release goes to open testing first**,
    then production. No new feature planned yet: owner plays and waits for ideas.
+
+## Clear progress (built 2026-12-10, owner tried on phone: works)
+
+Owner asked for it. ⚙ menu → "Clear progress" (below a line) → dialog → back to
+level 1, levels 2+ locked, solve times gone. Settings (theme, sound, ...) stay.
 
 ## Turn a selection (built 2026-11-30, owner tried on phone and liked it)
 

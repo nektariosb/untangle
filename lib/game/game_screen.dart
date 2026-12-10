@@ -907,6 +907,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         'sound' => _toggleMute(),
         'timer' => _setTimerOn(!_timerOn),
         'thick' => _setThickLines(!_thickLines),
+        'reset' => _askClearProgress(),
         _ => _setHideInfo(!_hideInfo),
       },
       itemBuilder: (context) => [
@@ -935,8 +936,49 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           checked: _hideInfo,
           child: const Text('Hide info in full screen'),
         ),
+        const PopupMenuDivider(),
+        const PopupMenuItem(
+          value: 'reset',
+          child: ListTile(
+            leading: Icon(Icons.restart_alt),
+            title: Text('Clear progress'),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
       ],
     );
+  }
+
+  /// Always asks: it locks every level again and can't be undone.
+  Future<void> _askClearProgress() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.restart_alt),
+        title: const Text('Clear progress?'),
+        content: const Text(
+          'You go back to level 1, and levels 2 and up are locked again. '
+          'Your settings stay.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Clear'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    widget.store.clearProgress();
+    setState(() {
+      _unlocked = _unlockAll ? _maxLevel : 1;
+      _level = 1;
+      _newPuzzle();
+    });
   }
 
   /// Explains the goal until the first move is made, or until tapped. A tap

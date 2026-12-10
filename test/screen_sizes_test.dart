@@ -42,8 +42,8 @@ void main() {
             .path; // bin/cache/artifacts/engine/<platform>/
     final fonts = '$root/bin/cache/artifacts/material_fonts';
     final loader = FontLoader('Roboto');
-    for (final w in ['regular', 'medium', 'bold']) {
-      final bytes = File('$fonts/roboto-$w.ttf').readAsBytesSync();
+    for (final w in ['Regular', 'Medium', 'Bold']) {
+      final bytes = File('$fonts/Roboto-$w.ttf').readAsBytesSync();
       loader.addFont(Future.value(ByteData.sublistView(bytes)));
     }
     await loader.load();
@@ -51,7 +51,7 @@ void main() {
       ..addFont(
         Future.value(
           ByteData.sublistView(
-            File('$fonts/materialicons-regular.otf').readAsBytesSync(),
+            File('$fonts/MaterialIcons-Regular.otf').readAsBytesSync(),
           ),
         ),
       );

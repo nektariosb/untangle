@@ -56,6 +56,18 @@ class Store {
     ]);
   }
 
+  /// Back to a new player: level 1, only level 1 open, no solve times, no
+  /// puzzle in progress. Settings (theme, sound, ...) are kept.
+  void clearProgress() {
+    _prefs
+      ..remove('level')
+      ..remove('unlocked')
+      ..remove('game');
+    for (final key in _prefs.getKeys().where((k) => k.startsWith('times'))) {
+      _prefs.remove(key);
+    }
+  }
+
   /// The puzzle in progress as JSON, so it survives the app being killed in
   /// the background. Null when there is none (e.g. just solved).
   String? get game => _prefs.getString('game');

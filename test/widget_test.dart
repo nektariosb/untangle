@@ -545,6 +545,38 @@ void main() {
     expect(store.thickLines, isTrue);
   });
 
+  testWidgets('"clear progress" asks, then goes back to level 1', (
+    tester,
+  ) async {
+    final store = await pumpApp(tester, {
+      'level': 3,
+      'unlocked': 5,
+      'times3': ['40000'],
+      'muted': true,
+    });
+    expect(find.text('Level 3'), findsOneWidget);
+
+    Future<void> clear(String button) async {
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Clear progress'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(button));
+      await tester.pumpAndSettle();
+    }
+
+    await clear('Cancel');
+    expect(find.text('Level 3'), findsOneWidget);
+    expect(store.unlocked, 5);
+
+    await clear('Clear');
+    expect(find.text('Level 1'), findsOneWidget);
+    expect(store.level, 1);
+    expect(store.unlocked, 1);
+    expect(store.solveTimes(3), isEmpty);
+    expect(store.muted, isTrue); // settings stay
+  });
+
   testWidgets('a puzzle in progress survives an app restart', (tester) async {
     final (:store, :puzzle, :toScreen) = await pumpSeeded(tester);
     final from = toScreen(puzzle.positions[0]);

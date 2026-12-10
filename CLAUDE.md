@@ -61,7 +61,9 @@ state, the agreed next tasks, ideas the owner rejected, and open questions.
     either finger hands the group to the other as a plain `_Drag`.
   - No bottom bar (owner wanted more board, 2026-11-24). One HUD row on every screen:
     level column | New puzzle (tonal) | Full screen | ⚙ menu (Dark theme, Sound,
-    Time limit, Thick crossing lines, Hide info in full screen — checked items). Reshuffle was removed
+    Time limit, Thick crossing lines, Hide info in full screen — checked items; then
+    "Clear progress", always confirmed: `store.clearProgress()` resets level, unlocked,
+    solve times and saved game, keeps settings). Reshuffle was removed
     2026-11-24: to the player it felt the same as New puzzle.
   - "Hide info in full screen" (`store.hideInfoFullScreen`): full screen shows only the
     exit button (no crossings/timer/selection chips, no fit button). The crossings chip floats in
