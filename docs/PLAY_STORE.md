@@ -4,7 +4,15 @@ _Plan agreed 2026-11-02. Free app, no ads, no in-app purchases, no data collecte
 
 First Play release for the owner: walk through each step together, one at a time.
 
-## Now: release 5 (1.3.0) in review, sent 2026-12-06
+## Now: release 6 (1.3.1) in review on **open testing**, sent 2026-12-11
+
+First open-testing release (owner decided 2026-12-09: new versions go to open testing
+first, then production). "Clear progress" setting. `version: 1.3.1+6`, "What's new" =
+`fastlane/.../changelogs/6.txt`. Countries and testers for open testing were already
+set. Full rollout, managed publishing off, so it goes live on approval. Next: check
+Submission activity, then promote 6 to production.
+
+## Earlier: release 5 (1.3.0) live in production by 2026-12-09
 
 Star dots (levels 31–35), plain level-group names, "Thick crossing lines" setting.
 `version: 1.3.0+5`, "What's new" = `fastlane/.../changelogs/5.txt`. Sent together with

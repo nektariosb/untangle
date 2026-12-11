@@ -1,6 +1,6 @@
 # Roadmap & status
 
-_Last updated: 2026-12-10_
+_Last updated: 2026-12-11_
 
 ## Goal
 
@@ -71,7 +71,8 @@ Added 2026-11-24 because level 11 got too easy, **not yet tried on a phone**:
    maintenance. **Resubmit after 2027-02-03**, see [FDROID.md](FDROID.md).
 2. **Open testing (public beta)** on Play: owner likes it so players can find problems
    and send ideas. **Decided 2026-12-09: the next release goes to open testing first**,
-   then production. No new feature planned yet: owner plays and waits for ideas.
+   then production. **1.3.1 (Clear progress) sent to open testing 2026-12-11.** No new
+   feature planned yet: owner plays and waits for ideas.
 
 ## Clear progress (built 2026-12-10, owner tried on phone: works)
 
